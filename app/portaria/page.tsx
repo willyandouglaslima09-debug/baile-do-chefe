@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { Scanner } from "@yudiel/react-qr-scanner";
@@ -117,7 +117,7 @@ export default function PortariaScannerPage() {
       <header className="px-4 py-3 bg-[#140B29] border-b border-purple-500/40 flex items-center justify-between">
         <div>
           <h1 className="font-display text-base uppercase tracking-wide">
-            PORTARIA â€¢ CHEFE
+            PORTARIA • CHEFE
           </h1>
           <p className="text-[11px] text-slate-400">
             {guests.filter((g) => g.checked_in).length} / {guests.length}{" "}
@@ -138,7 +138,7 @@ export default function PortariaScannerPage() {
                 : "bg-amber-500/20 text-amber-300"
             }`}
           >
-            {isOnline ? "â— Online" : "â— Offline Cache"}
+            {isOnline ? "● Online" : "● Offline Cache"}
           </span>
         </div>
       </header>
@@ -157,7 +157,7 @@ export default function PortariaScannerPage() {
 
       <div className="p-4 flex-1 space-y-3">
         <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-300">
-          ContingÃªncia â€¢ Busca Manual por Nome
+          ContingÃªncia • Busca Manual por Nome
         </label>
         <input
           type="search"
@@ -210,7 +210,7 @@ export default function PortariaScannerPage() {
             {overlay.status === "SUCCESS"
               ? "ACESSO LIBERADO"
               : overlay.status === "ALREADY_USED"
-              ? "ALERTA â€¢ JÃ UTILIZADO"
+              ? "ALERTA • JÃ UTILIZADO"
               : "ACESSO NEGADO"}
           </span>
 
