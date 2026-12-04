@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { Scanner } from "@yudiel/react-qr-scanner";
@@ -45,7 +45,7 @@ export default function PortariaScannerPage() {
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
 
-    // Mantém a tela do celular da portaria sempre acesa
+    // MantÃ©m a tela do celular da portaria sempre acesa
     let wakeLock: WakeLockSentinel | null = null;
     async function requestWakeLock() {
       try {
@@ -53,7 +53,7 @@ export default function PortariaScannerPage() {
           wakeLock = await navigator.wakeLock.request("screen");
         }
       } catch {
-        // Ignora caso o aparelho não suporte
+        // Ignora caso o aparelho nÃ£o suporte
       }
     }
     requestWakeLock();
@@ -117,7 +117,7 @@ export default function PortariaScannerPage() {
       <header className="px-4 py-3 bg-[#140B29] border-b border-purple-500/40 flex items-center justify-between">
         <div>
           <h1 className="font-display text-base uppercase tracking-wide">
-            PORTARIA • CHEFE
+            PORTARIA â€¢ CHEFE
           </h1>
           <p className="text-[11px] text-slate-400">
             {guests.filter((g) => g.checked_in).length} / {guests.length}{" "}
@@ -138,7 +138,7 @@ export default function PortariaScannerPage() {
                 : "bg-amber-500/20 text-amber-300"
             }`}
           >
-            {isOnline ? "● Online" : "● Offline Cache"}
+            {isOnline ? "â— Online" : "â— Offline Cache"}
           </span>
         </div>
       </header>
@@ -151,13 +151,13 @@ export default function PortariaScannerPage() {
             }
           }}
           constraints={{ facingMode: "environment" }}
-          components={{ audio: false, finder: true }}
+          components={{ finder: true }}
         />
       </div>
 
       <div className="p-4 flex-1 space-y-3">
         <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-300">
-          Contingência • Busca Manual por Nome
+          ContingÃªncia â€¢ Busca Manual por Nome
         </label>
         <input
           type="search"
@@ -177,7 +177,7 @@ export default function PortariaScannerPage() {
                 <p className="font-bold text-sm">{g.full_name}</p>
                 <p className="text-[11px] text-slate-400">
                   {g.checked_in
-                    ? "Já entrou"
+                    ? "JÃ¡ entrou"
                     : g.is_blocked
                     ? "Bloqueado"
                     : "Aguardando entrada"}
@@ -210,7 +210,7 @@ export default function PortariaScannerPage() {
             {overlay.status === "SUCCESS"
               ? "ACESSO LIBERADO"
               : overlay.status === "ALREADY_USED"
-              ? "ALERTA • JÁ UTILIZADO"
+              ? "ALERTA â€¢ JÃ UTILIZADO"
               : "ACESSO NEGADO"}
           </span>
 
@@ -224,7 +224,7 @@ export default function PortariaScannerPage() {
 
           {overlay.status === "ALREADY_USED" && overlay.checked_in_at && (
             <p className="mt-3 text-sm font-extrabold bg-black/15 px-4 py-2 rounded-lg">
-              Primeira leitura às{" "}
+              Primeira leitura Ã s{" "}
               {new Date(overlay.checked_in_at).toLocaleTimeString("pt-BR", {
                 hour: "2-digit",
                 minute: "2-digit",
