@@ -1,0 +1,9 @@
+{
+  "name": "Baile do Chefe — Portaria & VIP",
+  "short_name": "Baile do Chefe",
+  "start_url": "/portaria",
+  "display": "standalone",
+  "background_color": "#090512",
+  "theme_color": "#090512",
+  "orientation": "portrait"
+}

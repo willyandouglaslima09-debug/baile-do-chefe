@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg: #090512;
+  --card: #140B29;
+  --neon: #8B5CF6;
+  --neonl: #C084FC;
+  --led: #22C55E;
+  --t2: #CBD5E1;
+}
+
+body {
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+.bdc-title {
+  font-family: var(--font-archivo), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  background: linear-gradient(180deg, #ffffff, #aeb0cc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bdc-badge {
+  display: inline-block;
+  background: #7C3AED;
+  color: #ffffff;
+  padding: 4px 16px;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.bdc-card {
+  background: #140B29cc;
+  backdrop-filter: blur(8px);
+  border: 1px solid #8B5CF666;
+  border-radius: 12px;
+  box-shadow: 0 0 28px #8B5CF655, inset 0 0 18px #8B5CF622;
+}
+
+.bdc-frame {
+  border: 2px solid var(--neon);
+  border-radius: 32px;
+  text-align: center;
+  padding: 22px 18px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bdc-frame {
+    animation: pulseNeon 3s ease-in-out infinite;
+  }
+}
+
+@keyframes pulseNeon {
+  50% {
+    box-shadow: 0 0 36px #8B5CF688;
+  }
+}
