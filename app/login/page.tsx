@@ -1,12 +1,10 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { FlyerFrame } from "@/components/FlyerFrame";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -18,27 +16,28 @@ export default function LoginPage() {
     setError("");
 
     const { data, error: authError } = await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim(),
       password,
     });
 
     if (authError || !data.user) {
-      setError("Credenciais inv�lidas. Verifique e tente novamente.");
+      setError("Credenciais inválidas. Verifique e tente novamente.");
       setLoading(false);
       return;
     }
 
-    const role = data.user.app_metadata?.role;
+    const role =
+      data.user.app_metadata?.role || data.user.user_metadata?.role;
+
     if (role === "ADMIN") {
-      router.push("/admin");
+      window.location.assign("/admin");
     } else {
-      router.push("/portaria");
+      window.location.assign("/portaria");
     }
-    router.refresh();
   }
 
   return (
-    <FlyerFrame badgeText="ACESSO RESTRITO � EQUIPE">
+    <FlyerFrame badgeText="ACESSO RESTRITO • EQUIPE">
       <form
         onSubmit={handleLogin}
         className="bg-[#140B29]/85 backdrop-blur-md border border-purple-500/40 rounded-xl p-6 space-y-4 shadow-neon"
@@ -62,7 +61,7 @@ export default function LoginPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="portaria@bailedochefe.com"
+            placeholder="admin@bailedochefe.com"
             className="w-full bg-[#090512] border border-purple-500/40 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-400"
           />
         </div>
@@ -76,7 +75,7 @@ export default function LoginPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="��������"
+            placeholder="••••••••"
             className="w-full bg-[#090512] border border-purple-500/40 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-400"
           />
         </div>
