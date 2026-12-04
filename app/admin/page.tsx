@@ -63,7 +63,7 @@ export default function AdminDashboard() {
         updated_at: new Date().toISOString(),
       })
       .eq("id", 1);
-    alert("Configurações do evento atualizadas!");
+    alert("Configura��es do evento atualizadas!");
   }
 
   async function toggleBlock(guest: Guest) {
@@ -77,7 +77,7 @@ export default function AdminDashboard() {
   function sendWhatsApp(guest: Guest) {
     const inviteUrl = `${window.location.origin}/c/${guest.invite_token}`;
     const text = encodeURIComponent(
-      `Salve ${guest.full_name}! Seu convite individual para o *BAILE DO CHEFE* (09/12 às 21h - Rancho Sonho Realizado) está liberado. Acesse seu QR Code aqui: ${inviteUrl}`
+      `Salve ${guest.full_name}! Seu convite individual para o *BAILE DO CHEFE* (09/12 �s 21h - Rancho Sonho Realizado) est� liberado. Acesse seu QR Code aqui: ${inviteUrl}`
     );
     const cleanPhone = (guest.phone || "").replace(/\D/g, "");
     const waUrl = cleanPhone
@@ -98,7 +98,7 @@ export default function AdminDashboard() {
       <header className="flex items-center justify-between border-b border-purple-500/30 pb-4">
         <div>
           <span className="text-[10px] font-bold uppercase tracking-widest text-purple-400">
-            PAINEL DO ANFITRIÃO
+            PAINEL DO ANFITRI�O
           </span>
           <h1 className="font-display text-2xl uppercase">BAILE DO CHEFE</h1>
         </div>
@@ -220,7 +220,7 @@ export default function AdminDashboard() {
                   )}
                 </p>
                 <p className="text-xs text-slate-400">
-                  {guest.phone || "Sem telefone"} • Origem: {guest.origin}
+                  {guest.phone || "Sem telefone"} � Origem: {guest.origin}
                 </p>
               </div>
 

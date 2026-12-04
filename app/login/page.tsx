@@ -23,7 +23,7 @@ export default function LoginPage() {
     });
 
     if (authError || !data.user) {
-      setError("Credenciais inválidas. Verifique e tente novamente.");
+      setError("Credenciais inv�lidas. Verifique e tente novamente.");
       setLoading(false);
       return;
     }
@@ -38,7 +38,7 @@ export default function LoginPage() {
   }
 
   return (
-    <FlyerFrame badgeText="ACESSO RESTRITO • EQUIPE">
+    <FlyerFrame badgeText="ACESSO RESTRITO � EQUIPE">
       <form
         onSubmit={handleLogin}
         className="bg-[#140B29]/85 backdrop-blur-md border border-purple-500/40 rounded-xl p-6 space-y-4 shadow-neon"
@@ -76,7 +76,7 @@ export default function LoginPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
+            placeholder="��������"
             className="w-full bg-[#090512] border border-purple-500/40 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-400"
           />
         </div>
