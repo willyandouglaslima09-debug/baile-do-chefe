@@ -25,16 +25,19 @@ export async function pullGuestsToCache(): Promise<CachedGuest[]> {
     return (await get<CachedGuest[]>(GUESTS_KEY)) || [];
   }
 
-  const { data, error } = await supabase
-    .from("guests")
-    .select("id, full_name, phone, invite_token, checked_in, checked_in_at, is_blocked")
-    .order("full_name", { ascending: true });
+  // A lista vem da função admin_list_guests (SECURITY DEFINER).
+  // A leitura direta da tabela "guests" é bloqueada pelo RLS, por isso
+  // a portaria ficava com 0/0 presentes e a busca manual não achava ninguém.
+  const { data, error } = await supabase.rpc("admin_list_guests");
 
   if (!error && data) {
+    const list = (data as CachedGuest[]).sort((a, b) =>
+      a.full_name.localeCompare(b.full_name, "pt-BR")
+    );
     const queue = (await get<SyncQueueItem[]>(QUEUE_KEY)) || [];
     const pendingMap = new Map(queue.map((q) => [q.token, q.scanned_at]));
 
-    const merged = data.map((g) =>
+    const merged = list.map((g) =>
       pendingMap.has(g.invite_token)
         ? { ...g, checked_in: true, checked_in_at: pendingMap.get(g.invite_token)! }
         : g
