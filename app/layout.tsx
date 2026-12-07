@@ -1,15 +1,16 @@
-﻿import type { Metadata, Viewport } from "next";
-import { New_Rocker, Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Barlow_Condensed, Inter } from "next/font/google";
 import "./globals.css";
 
-const displayFont = New_Rocker({
-  weight: "400",
+const displayFont = Barlow_Condensed({
+  weight: ["600", "700", "800"],
+  style: ["normal", "italic"],
   subsets: ["latin"],
-  variable: "--font-archivo",
+  variable: "--font-display",
 });
 
 const inter = Inter({
-  weight: ["400", "600", "700"],
+  weight: ["400", "600", "700", "800"],
   subsets: ["latin"],
   variable: "--font-inter",
 });
