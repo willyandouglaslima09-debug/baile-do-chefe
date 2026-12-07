@@ -21,63 +21,118 @@ export default function AdminDashboard() {
   const [newPhone, setNewPhone] = useState("");
   const [passcode, setPasscode] = useState("CHEFE2026");
   const [selfRegEnabled, setSelfRegEnabled] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
+  // A lista vem da função admin_list_guests (SECURITY DEFINER).
+  // A leitura direta da tabela "guests" é bloqueada pelo RLS, por isso
+  // o painel ficava zerado mesmo com convidados salvos.
   async function loadAll() {
-    const [{ data: gData }, { data: sData }] = await Promise.all([
-      supabase
-        .from("guests")
-        .select("*")
-        .order("created_at", { ascending: false }),
-      supabase.from("event_settings").select("*").eq("id", 1).single(),
-    ]);
-    if (gData) setGuests(gData);
-    if (sData) {
-      setPasscode(sData.party_passcode);
-      setSelfRegEnabled(sData.self_register_enabled);
+    setLoading(true);
+    setError("");
+    const [{ data: gData, error: gError }, { data: sData, error: sError }] =
+      await Promise.all([
+        supabase.rpc("admin_list_guests"),
+        supabase.rpc("admin_get_settings"),
+      ]);
+    if (gError) {
+      setError(
+        "Não consegui carregar a lista: " +
+          (gError.message || "erro no banco de dados.")
+      );
+    } else if (gData) {
+      setGuests(gData as Guest[]);
     }
+    if (sError) {
+      setError(
+        (prev) =>
+          prev ||
+          "Não consegui carregar as configurações: " +
+            (sError.message || "erro no banco de dados.")
+      );
+    } else if (sData && sData[0]) {
+      setPasscode(sData[0].party_passcode);
+      setSelfRegEnabled(sData[0].self_register_enabled);
+    }
+    setLastUpdated(new Date());
+    setLoading(false);
   }
 
   useEffect(() => {
     loadAll();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function handleAddGuest(e: React.FormEvent) {
     e.preventDefault();
     if (!newName.trim()) return;
-    await supabase.from("guests").insert({
-      full_name: newName.trim(),
-      phone: newPhone.trim() || null,
-      origin: "ADMIN",
+    setSaving(true);
+    setError("");
+    const { error: rpcError } = await supabase.rpc("admin_add_guest", {
+      p_full_name: newName.trim(),
+      p_phone: newPhone.trim(),
     });
+    if (rpcError) {
+      setError("Não consegui cadastrar: " + (rpcError.message || "erro."));
+      setSaving(false);
+      return;
+    }
     setNewName("");
     setNewPhone("");
-    loadAll();
+    await loadAll();
+    setSaving(false);
   }
 
   async function handleSaveSettings() {
-    await supabase
-      .from("event_settings")
-      .update({
-        party_passcode: passcode.toUpperCase().trim(),
-        self_register_enabled: selfRegEnabled,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", 1);
-    alert("Configura��es do evento atualizadas!");
+    setSaving(true);
+    setError("");
+    const { error: rpcError } = await supabase.rpc("admin_update_settings", {
+      p_passcode: passcode.toUpperCase().trim(),
+      p_enabled: selfRegEnabled,
+    });
+    if (rpcError) {
+      setError("Não consegui salvar: " + (rpcError.message || "erro."));
+    } else {
+      alert("Configurações do evento atualizadas!");
+    }
+    setSaving(false);
   }
 
   async function toggleBlock(guest: Guest) {
-    await supabase
-      .from("guests")
-      .update({ is_blocked: !guest.is_blocked })
-      .eq("id", guest.id);
+    const { error: rpcError } = await supabase.rpc("admin_toggle_block", {
+      p_guest_id: guest.id,
+    });
+    if (rpcError) {
+      setError("Não consegui alterar o bloqueio: " + rpcError.message);
+      return;
+    }
+    loadAll();
+  }
+
+  async function handleDeleteGuest(guest: Guest) {
+    if (
+      !window.confirm(
+        `Excluir ${guest.full_name} da lista? O QR Code dele vai parar de funcionar.`
+      )
+    ) {
+      return;
+    }
+    const { error: rpcError } = await supabase.rpc("admin_delete_guest", {
+      p_guest_id: guest.id,
+    });
+    if (rpcError) {
+      setError("Não consegui excluir: " + rpcError.message);
+      return;
+    }
     loadAll();
   }
 
   function sendWhatsApp(guest: Guest) {
     const inviteUrl = `${window.location.origin}/c/${guest.invite_token}`;
     const text = encodeURIComponent(
-      `Salve ${guest.full_name}! Seu convite individual para o *BAILE DO CHEFE* (09/12 �s 21h - Rancho Sonho Realizado) est� liberado. Acesse seu QR Code aqui: ${inviteUrl}`
+      `Salve ${guest.full_name}! Seu convite individual para o *BAILE DO CHEFE* (09/12 às 21h - Rancho Sonho Realizado) está liberado. Acesse seu QR Code aqui: ${inviteUrl}`
     );
     const cleanPhone = (guest.phone || "").replace(/\D/g, "");
     const waUrl = cleanPhone
@@ -98,17 +153,33 @@ export default function AdminDashboard() {
       <header className="flex items-center justify-between border-b border-purple-500/30 pb-4">
         <div>
           <span className="text-[10px] font-bold uppercase tracking-widest text-purple-400">
-            PAINEL DO ANFITRI�O
+            PAINEL DO ANFITRIÃO
           </span>
           <h1 className="font-display text-2xl uppercase">BAILE DO CHEFE</h1>
+          <p className="text-[11px] text-slate-400 mt-1">
+            {lastUpdated
+              ? `Atualizado às ${lastUpdated.toLocaleTimeString("pt-BR", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  second: "2-digit",
+                })}`
+              : "Carregando lista..."}
+          </p>
         </div>
         <button
           onClick={loadAll}
-          className="bg-purple-600/30 border border-purple-500/50 px-3 py-1.5 rounded-lg text-xs font-bold uppercase"
+          disabled={loading}
+          className="bg-purple-600/30 border border-purple-500/50 px-3 py-1.5 rounded-lg text-xs font-bold uppercase disabled:opacity-50"
         >
-          Atualizar
+          {loading ? "Atualizando..." : "Atualizar"}
         </button>
       </header>
+
+      {error && (
+        <div className="bg-red-500/20 border border-red-500 text-red-200 text-xs p-3 rounded-lg text-center">
+          {error}
+        </div>
+      )}
 
       <div className="grid grid-cols-3 gap-3">
         <div className="bg-[#140B29] border border-purple-500/40 rounded-xl p-3.5 text-center">
@@ -151,7 +222,8 @@ export default function AdminDashboard() {
           />
           <button
             onClick={handleSaveSettings}
-            className="bg-purple-600 px-4 py-2 rounded-lg text-xs font-bold uppercase"
+            disabled={saving}
+            className="bg-purple-600 px-4 py-2 rounded-lg text-xs font-bold uppercase disabled:opacity-50"
           >
             Salvar
           </button>
@@ -184,9 +256,10 @@ export default function AdminDashboard() {
         </div>
         <button
           type="submit"
-          className="w-full bg-gradient-to-r from-purple-600 to-violet-600 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest"
+          disabled={saving}
+          className="w-full bg-gradient-to-r from-purple-600 to-violet-600 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest disabled:opacity-50"
         >
-          Gerar Convite
+          {saving ? "Gerando..." : "Gerar Convite"}
         </button>
       </form>
 
@@ -200,6 +273,11 @@ export default function AdminDashboard() {
         />
 
         <div className="space-y-2">
+          {filtered.length === 0 && !loading && (
+            <p className="text-center text-sm text-slate-400 py-4">
+              Nenhum convidado na lista.
+            </p>
+          )}
           {filtered.map((guest) => (
             <div
               key={guest.id}
@@ -220,7 +298,7 @@ export default function AdminDashboard() {
                   )}
                 </p>
                 <p className="text-xs text-slate-400">
-                  {guest.phone || "Sem telefone"} � Origem: {guest.origin}
+                  {guest.phone || "Sem telefone"} • Origem: {guest.origin}
                 </p>
               </div>
 
@@ -236,6 +314,12 @@ export default function AdminDashboard() {
                   className="bg-slate-800 hover:bg-red-900/60 border border-slate-600 text-[11px] px-2.5 py-2 rounded-lg"
                 >
                   {guest.is_blocked ? "Desbloq." : "Bloq."}
+                </button>
+                <button
+                  onClick={() => handleDeleteGuest(guest)}
+                  className="bg-red-900/60 hover:bg-red-800 border border-red-500/60 text-red-200 text-[11px] px-2.5 py-2 rounded-lg"
+                >
+                  Excluir
                 </button>
               </div>
             </div>
