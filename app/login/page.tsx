@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -40,10 +40,10 @@ export default function LoginPage() {
     <FlyerFrame badgeText="ACESSO RESTRITO • EQUIPE">
       <form
         onSubmit={handleLogin}
-        className="bg-[#140B29]/85 backdrop-blur-md border border-purple-500/40 rounded-xl p-6 space-y-4 shadow-neon"
+        className="bg-[#140B29]/85 backdrop-blur-md border border-purple-500/40 rounded-2xl p-6 space-y-4 shadow-neon"
       >
-        <h2 className="font-sans font-bold text-center text-sm uppercase tracking-widest text-purple-300">
-          Entrar no Sistema
+        <h2 className="font-display italic font-extrabold text-2xl uppercase text-center tracking-wide text-white">
+          Entrar no sistema
         </h2>
 
         {error && (
@@ -53,8 +53,8 @@ export default function LoginPage() {
         )}
 
         <div>
-          <label className="block text-xs uppercase tracking-wider text-slate-300 mb-1">
-            E-mail de Acesso
+          <label className="block text-[11px] font-sans font-bold uppercase tracking-wider text-slate-300 mb-1">
+            E-mail de acesso
           </label>
           <input
             type="email"
@@ -62,12 +62,12 @@ export default function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="admin@bailedochefe.com"
-            className="w-full bg-[#090512] border border-purple-500/40 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-400"
+            className="w-full bg-[#090512] border border-purple-500/40 rounded-lg px-4 py-3.5 text-white focus:outline-none focus:border-purple-400"
           />
         </div>
 
         <div>
-          <label className="block text-xs uppercase tracking-wider text-slate-300 mb-1">
+          <label className="block text-[11px] font-sans font-bold uppercase tracking-wider text-slate-300 mb-1">
             Senha
           </label>
           <input
@@ -76,14 +76,14 @@ export default function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full bg-[#090512] border border-purple-500/40 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-400"
+            className="w-full bg-[#090512] border border-purple-500/40 rounded-lg px-4 py-3.5 text-white focus:outline-none focus:border-purple-400"
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-sans font-bold uppercase tracking-widest py-3.5 rounded-lg shadow-neon transition disabled:opacity-50"
+          className="w-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-sans font-bold text-sm uppercase tracking-widest py-4 rounded-xl shadow-neon transition disabled:opacity-50"
         >
           {loading ? "Autenticando..." : "Acessar"}
         </button>
