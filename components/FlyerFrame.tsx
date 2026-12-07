@@ -11,28 +11,52 @@ export function FlyerFrame({
 }: FlyerFrameProps) {
   return (
     <main className="max-w-[420px] mx-auto px-4 pt-5 pb-12 min-h-screen flex flex-col justify-center">
-      <div className="bdc-card bdc-frame">
-        <span className="bdc-badge">{badgeText}</span>
+      {/* Hero idêntico à arte da festa */}
+      <section className="bdc-hero">
+        <div className="bdc-hero-bg" aria-hidden="true" />
+        <div className="bdc-hero-overlay" aria-hidden="true" />
+        <div className="bdc-hero-content px-5 pt-7 pb-6">
+          <span className="bdc-badge rounded-full">Edição Aniversário</span>
 
-        <p className="text-[#CBD5E1] text-[13px] tracking-[0.2em] font-semibold uppercase mt-4 mb-1">
-          Baile do
-        </p>
+          <h1 className="bdc-title text-[64px] mt-4">Baile do Chefe</h1>
 
-        <h1 className="bdc-title text-[72px]">Chefe</h1>
+          <p className="font-sans font-extrabold text-white text-lg tracking-wide mt-3">
+            09 DEZ 2026&nbsp;&nbsp;/&nbsp;&nbsp;21H
+          </p>
 
-        <p className="text-[#C084FC] font-bold tracking-[0.2em] uppercase text-[13px] my-1.5">
-          Paredão de som
-        </p>
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-white mt-1.5">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            Rancho Sonho Realizado
+          </p>
 
-        <div className="mt-4">{children}</div>
+          <p className="text-[11px] font-bold tracking-[0.28em] uppercase text-purple-200 mt-2.5">
+            Paredão&nbsp;&nbsp;/&nbsp;&nbsp;Funk&nbsp;&nbsp;/&nbsp;&nbsp;Eletrofunk
+          </p>
+        </div>
+      </section>
 
-        <p className="text-[#CBD5E1] mt-5 mb-0.5 text-[11px] tracking-[0.15em] uppercase">
-          Automotivo / Funk / Eletrofunk
-        </p>
-        <p className="m-0 text-[10px] text-[#94a3b8] uppercase">
-          Proibida a venda de bebida alcoólica a menores de 18 anos
-        </p>
-      </div>
+      {badgeText && (
+        <span className="bdc-section-label mt-6 mb-3">{badgeText}</span>
+      )}
+
+      <div>{children}</div>
+
+      <p className="m-0 mt-6 text-center text-[10px] text-[#94a3b8] uppercase tracking-wide">
+        Proibida a venda de bebida alcoólica a menores de 18 anos
+      </p>
     </main>
   );
 }
