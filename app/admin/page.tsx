@@ -25,6 +25,8 @@ export default function AdminDashboard() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [pendingBlock, setPendingBlock] = useState<Guest | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Guest | null>(null);
 
   // A lista vem da função admin_list_guests (SECURITY DEFINER).
   // A leitura direta da tabela "guests" é bloqueada pelo RLS, por isso
@@ -39,8 +41,7 @@ export default function AdminDashboard() {
       ]);
     if (gError) {
       setError(
-        "Não consegui carregar a lista: " +
-          (gError.message || "erro no banco de dados.")
+        "Não foi possível atualizar a lista. Os dados da última atualização continuam visíveis. Tente novamente."
       );
     } else if (gData) {
       setGuests(gData as Guest[]);
@@ -111,14 +112,17 @@ export default function AdminDashboard() {
     loadAll();
   }
 
-  async function handleDeleteGuest(guest: Guest) {
-    if (
-      !window.confirm(
-        `Excluir ${guest.full_name} da lista? O QR Code dele vai parar de funcionar.`
-      )
-    ) {
-      return;
-    }
+  async function confirmBlock() {
+    if (!pendingBlock) return;
+    const guest = pendingBlock;
+    setPendingBlock(null);
+    await toggleBlock(guest);
+  }
+
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+    const guest = pendingDelete;
+    setPendingDelete(null);
     const { error: rpcError } = await supabase.rpc("admin_delete_guest", {
       p_guest_id: guest.id,
     });
@@ -143,6 +147,7 @@ export default function AdminDashboard() {
 
   const total = guests.length;
   const present = guests.filter((g) => g.checked_in).length;
+  const blocked = guests.filter((g) => g.is_blocked).length;
   const missing = total - present;
   const filtered = guests.filter((g) =>
     g.full_name.toLowerCase().includes(search.toLowerCase())
@@ -150,29 +155,36 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-[#090512] text-white p-4 max-w-3xl mx-auto space-y-6">
-      <header className="flex items-center justify-between border-b border-purple-500/30 pb-4">
-        <div>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-purple-400">
-            PAINEL DO ANFITRIÃO
-          </span>
-          <h1 className="font-display text-2xl uppercase">BAILE DO CHEFE</h1>
-          <p className="text-[11px] text-slate-400 mt-1">
-            {lastUpdated
-              ? `Atualizado às ${lastUpdated.toLocaleTimeString("pt-BR", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  second: "2-digit",
-                })}`
-              : "Carregando lista..."}
-          </p>
+      <header className="border-b border-purple-500/30 pb-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className="bdc-badge rounded-full text-[10px]">Anfitrião</span>
+            <h1 className="font-display italic font-extrabold text-3xl uppercase leading-none mt-2">
+              Baile do Chefe
+            </h1>
+            <p className="text-[11px] font-bold tracking-wider text-purple-300 mt-1.5">
+              09 DEZ 2026 / 21H
+            </p>
+            <h2 className="font-sans font-extrabold text-lg text-white mt-1">
+              Painel do anfitrião
+            </h2>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              {lastUpdated
+                ? `Última atualização: ${lastUpdated.toLocaleTimeString(
+                    "pt-BR",
+                    { hour: "2-digit", minute: "2-digit" }
+                  )}`
+                : "Carregando lista..."}
+            </p>
+          </div>
+          <button
+            onClick={loadAll}
+            disabled={loading}
+            className="bg-purple-600 hover:bg-purple-500 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest shadow-neon disabled:opacity-50 shrink-0 mt-1"
+          >
+            {loading ? "Atualizando..." : "Atualizar"}
+          </button>
         </div>
-        <button
-          onClick={loadAll}
-          disabled={loading}
-          className="bg-purple-600/30 border border-purple-500/50 px-3 py-1.5 rounded-lg text-xs font-bold uppercase disabled:opacity-50"
-        >
-          {loading ? "Atualizando..." : "Atualizar"}
-        </button>
       </header>
 
       {error && (
@@ -181,25 +193,40 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-3">
-        <div className="bg-[#140B29] border border-purple-500/40 rounded-xl p-3.5 text-center">
-          <p className="text-[11px] uppercase text-slate-400">Total Lista</p>
-          <p className="font-display text-2xl text-white mt-1">{total}</p>
+      <div className="grid grid-cols-4 gap-2">
+        <div className="bdc-stat !px-1">
+          <p className="text-[10px] uppercase tracking-wider text-slate-400">
+            Total
+          </p>
+          <p className="bdc-stat-num !text-2xl text-white mt-1">{total}</p>
         </div>
-        <div className="bg-[#140B29] border border-green-500/40 rounded-xl p-3.5 text-center">
-          <p className="text-[11px] uppercase text-green-400">Presentes</p>
-          <p className="font-display text-2xl text-green-400 mt-1">{present}</p>
+        <div className="bdc-stat !px-1 !border-green-500/50">
+          <p className="text-[10px] uppercase tracking-wider text-green-400">
+            Presentes
+          </p>
+          <p className="bdc-stat-num !text-2xl text-green-400 mt-1">{present}</p>
         </div>
-        <div className="bg-[#140B29] border border-purple-500/40 rounded-xl p-3.5 text-center">
-          <p className="text-[11px] uppercase text-purple-300">Faltantes</p>
-          <p className="font-display text-2xl text-purple-300 mt-1">{missing}</p>
+        <div className="bdc-stat !px-1 !border-purple-500/50">
+          <p className="text-[10px] uppercase tracking-wider text-purple-300">
+            Pendentes
+          </p>
+          <p className="bdc-stat-num !text-2xl text-purple-300 mt-1">{missing}</p>
+        </div>
+        <div className="bdc-stat !px-1 !border-red-500/50">
+          <p className="text-[10px] uppercase tracking-wider text-red-400">
+            Bloqueados
+          </p>
+          <p className="bdc-stat-num !text-2xl text-red-400 mt-1">{blocked}</p>
         </div>
       </div>
 
       <div className="bg-[#140B29]/90 border border-purple-500/40 rounded-xl p-4 space-y-3">
+        <p className="text-xs font-bold uppercase tracking-wider text-purple-300">
+          Configurações
+        </p>
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-purple-300">
-            Auto-Cadastro (/confirmar)
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+            Autocadastro
           </span>
           <button
             onClick={() => setSelfRegEnabled(!selfRegEnabled)}
@@ -212,20 +239,23 @@ export default function AdminDashboard() {
             {selfRegEnabled ? "ATIVADO" : "DESATIVADO"}
           </button>
         </div>
+        <p className="-mt-1 text-[11px] text-slate-400">
+          Permite gerar o próprio convite VIP.
+        </p>
         <div className="flex gap-2">
           <input
             type="text"
             value={passcode}
             onChange={(e) => setPasscode(e.target.value)}
-            className="flex-1 bg-[#090512] border border-purple-500/40 rounded-lg px-3 py-2 text-sm uppercase font-bold"
-            placeholder="Palavra-Chave"
+            className="flex-1 bg-[#090512] border border-purple-500/40 rounded-lg px-3 py-2 text-sm uppercase font-bold tracking-widest"
+            placeholder="Palavra-chave da festa"
           />
           <button
             onClick={handleSaveSettings}
             disabled={saving}
-            className="bg-purple-600 px-4 py-2 rounded-lg text-xs font-bold uppercase disabled:opacity-50"
+            className="bg-purple-600 hover:bg-purple-500 px-4 py-2 rounded-lg text-xs font-bold uppercase disabled:opacity-50"
           >
-            Salvar
+            Salvar configurações
           </button>
         </div>
       </div>
@@ -235,7 +265,7 @@ export default function AdminDashboard() {
         className="bg-[#140B29]/90 border border-purple-500/40 rounded-xl p-4 space-y-3"
       >
         <p className="text-xs font-bold uppercase tracking-wider text-purple-300">
-          + Novo Convite Individual
+          Adicionar convidado
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input
@@ -243,27 +273,30 @@ export default function AdminDashboard() {
             required
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="Nome completo do convidado"
+            placeholder="Digite o nome completo"
             className="bg-[#090512] border border-purple-500/40 rounded-lg px-3 py-2.5 text-sm"
           />
           <input
             type="tel"
             value={newPhone}
             onChange={(e) => setNewPhone(e.target.value)}
-            placeholder="WhatsApp (opcional)"
+            placeholder="Telefone com DDD (00) 00000-0000"
             className="bg-[#090512] border border-purple-500/40 rounded-lg px-3 py-2.5 text-sm"
           />
         </div>
         <button
           type="submit"
           disabled={saving}
-          className="w-full bg-gradient-to-r from-purple-600 to-violet-600 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest disabled:opacity-50"
+          className="w-full bg-gradient-to-r from-purple-600 to-violet-600 py-3 rounded-lg text-xs font-bold uppercase tracking-widest shadow-neon disabled:opacity-50"
         >
-          {saving ? "Gerando..." : "Gerar Convite"}
+          {saving ? "Gerando..." : "Adicionar convidado"}
         </button>
       </form>
 
       <div className="space-y-3">
+        <p className="text-xs font-bold uppercase tracking-wider text-purple-300">
+          Convidados
+        </p>
         <input
           type="search"
           value={search}
@@ -283,17 +316,22 @@ export default function AdminDashboard() {
               key={guest.id}
               className="bg-[#140B29]/80 border border-purple-500/30 rounded-xl p-3.5 flex items-center justify-between gap-2"
             >
-              <div>
-                <p className="font-bold text-sm text-white flex items-center gap-2">
-                  {guest.full_name}
-                  {guest.checked_in && (
-                    <span className="text-[10px] bg-green-500/20 text-green-400 border border-green-500/50 px-2 py-0.5 rounded">
-                      ENTROU
+              <div className="min-w-0">
+                <p className="font-bold text-sm text-white flex flex-wrap items-center gap-2">
+                  <span className="break-words">{guest.full_name}</span>
+                  {guest.checked_in && !guest.is_blocked && (
+                    <span className="text-[10px] bg-green-500/20 text-green-400 border border-green-500/50 px-2 py-0.5 rounded shrink-0">
+                      Presente
                     </span>
                   )}
                   {guest.is_blocked && (
-                    <span className="text-[10px] bg-red-500/20 text-red-400 border border-red-500/50 px-2 py-0.5 rounded">
-                      BLOQUEADO
+                    <span className="text-[10px] bg-red-500/20 text-red-400 border border-red-500/50 px-2 py-0.5 rounded shrink-0">
+                      Bloqueado
+                    </span>
+                  )}
+                  {!guest.checked_in && !guest.is_blocked && (
+                    <span className="text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/50 px-2 py-0.5 rounded shrink-0">
+                      Pendente
                     </span>
                   )}
                 </p>
@@ -302,7 +340,7 @@ export default function AdminDashboard() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   onClick={() => sendWhatsApp(guest)}
                   className="bg-green-600 hover:bg-green-500 text-white text-[11px] font-bold px-3 py-2 rounded-lg uppercase"
@@ -310,13 +348,17 @@ export default function AdminDashboard() {
                   WhatsApp
                 </button>
                 <button
-                  onClick={() => toggleBlock(guest)}
+                  onClick={() =>
+                    guest.is_blocked
+                      ? toggleBlock(guest)
+                      : setPendingBlock(guest)
+                  }
                   className="bg-slate-800 hover:bg-red-900/60 border border-slate-600 text-[11px] px-2.5 py-2 rounded-lg"
                 >
                   {guest.is_blocked ? "Desbloq." : "Bloq."}
                 </button>
                 <button
-                  onClick={() => handleDeleteGuest(guest)}
+                  onClick={() => setPendingDelete(guest)}
                   className="bg-red-900/60 hover:bg-red-800 border border-red-500/60 text-red-200 text-[11px] px-2.5 py-2 rounded-lg"
                 >
                   Excluir
@@ -326,6 +368,77 @@ export default function AdminDashboard() {
           ))}
         </div>
       </div>
+
+      <p className="text-center text-[10px] uppercase tracking-[0.25em] text-slate-500">
+        Baile do Chefe / Anfitrião
+      </p>
+
+      {pendingBlock && (
+        <div className="bdc-modal-backdrop" onClick={() => setPendingBlock(null)}>
+          <div
+            className="bdc-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-red-400">
+              Bloqueio
+            </p>
+            <h3 className="font-display italic font-extrabold text-3xl uppercase text-white mt-2">
+              Bloquear convidado?
+            </h3>
+            <p className="text-sm text-slate-300 mt-2">
+              {pendingBlock.full_name} ficará impedido de entrar com este
+              convite.
+            </p>
+            <div className="grid grid-cols-2 gap-2.5 mt-5">
+              <button
+                onClick={() => setPendingBlock(null)}
+                className="bg-[#090512] border border-purple-500/50 text-purple-200 font-sans font-bold text-xs uppercase tracking-widest py-3 rounded-lg"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={confirmBlock}
+                className="bg-red-600 hover:bg-red-500 text-white font-sans font-bold text-xs uppercase tracking-widest py-3 rounded-lg"
+              >
+                Confirmar bloqueio
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pendingDelete && (
+        <div className="bdc-modal-backdrop" onClick={() => setPendingDelete(null)}>
+          <div
+            className="bdc-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-red-400">
+              Exclusão
+            </p>
+            <h3 className="font-display italic font-extrabold text-3xl uppercase text-white mt-2">
+              Excluir convidado?
+            </h3>
+            <p className="text-sm text-slate-300 mt-2">
+              {pendingDelete.full_name} será removido da lista de convidados.
+            </p>
+            <div className="grid grid-cols-2 gap-2.5 mt-5">
+              <button
+                onClick={() => setPendingDelete(null)}
+                className="bg-[#090512] border border-purple-500/50 text-purple-200 font-sans font-bold text-xs uppercase tracking-widest py-3 rounded-lg"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="bg-red-600 hover:bg-red-500 text-white font-sans font-bold text-xs uppercase tracking-widest py-3 rounded-lg"
+              >
+                Confirmar exclusão
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
