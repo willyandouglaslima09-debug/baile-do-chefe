@@ -22,9 +22,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        display: ["var(--font-archivo)", "sans-serif"],
-        sans: ["var(--font-montserrat)", "sans-serif"],
-        body: ["var(--font-inter)", "sans-serif"],
+        display: ["var(--font-display)", "Impact", "sans-serif"],
+        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        body: ["var(--font-inter)", "system-ui", "sans-serif"],
       },
       boxShadow: {
         neon: "0 0 25px rgba(139, 92, 246, 0.45)",
