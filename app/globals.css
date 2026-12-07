@@ -16,12 +16,15 @@ body {
   font-family: var(--font-inter), system-ui, sans-serif;
 }
 
+/* Título gigante estilo flyer: condensado, pesado e itálico */
 .bdc-title {
-  font-family: var(--font-archivo), Impact, sans-serif;
+  font-family: var(--font-display), Impact, sans-serif;
+  font-style: italic;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: -0.02em;
-  line-height: 0.95;
-  background: linear-gradient(180deg, #ffffff, #aeb0cc);
+  letter-spacing: 0.01em;
+  line-height: 0.88;
+  background: linear-gradient(180deg, #ffffff, #c9cbe8);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -63,4 +66,177 @@ body {
   50% {
     box-shadow: 0 0 36px #8B5CF688;
   }
+}
+
+/* Hero com a foto dos paredões ao fundo */
+.bdc-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid #8B5CF666;
+  box-shadow: 0 0 28px #8B5CF655;
+}
+
+.bdc-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url("/hero-paredao.jpg");
+  background-size: cover;
+  background-position: center 68%;
+  background-repeat: no-repeat;
+}
+
+.bdc-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 5, 18, 0.62) 0%,
+    rgba(9, 5, 18, 0.28) 38%,
+    rgba(9, 5, 18, 0.55) 68%,
+    rgba(9, 5, 18, 0.92) 100%
+  );
+}
+
+.bdc-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Rótulo de seção (ex.: CONFIRMAÇÃO DE PRESENÇA) */
+.bdc-section-label {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #C084FC;
+}
+
+/* Moldura do scanner com cantos em neon */
+.bdc-scan-frame {
+  position: relative;
+}
+
+.bdc-scan-corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-color: #C084FC;
+  border-style: solid;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.bdc-scan-corner-tl {
+  top: 12px;
+  left: 12px;
+  border-width: 4px 0 0 4px;
+  border-top-left-radius: 10px;
+}
+
+.bdc-scan-corner-tr {
+  top: 12px;
+  right: 12px;
+  border-width: 4px 4px 0 0;
+  border-top-right-radius: 10px;
+}
+
+.bdc-scan-corner-bl {
+  bottom: 12px;
+  left: 12px;
+  border-width: 0 0 4px 4px;
+  border-bottom-left-radius: 10px;
+}
+
+.bdc-scan-corner-br {
+  bottom: 12px;
+  right: 12px;
+  border-width: 0 4px 4px 0;
+  border-bottom-right-radius: 10px;
+}
+
+.bdc-scan-line {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #22C55E, transparent);
+  box-shadow: 0 0 18px #22C55E;
+  z-index: 2;
+  pointer-events: none;
+  animation: scanLine 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes scanLine {
+  from {
+    top: 16%;
+  }
+  to {
+    top: 82%;
+  }
+}
+
+/* Título gigante dos resultados da portaria */
+.bdc-result-title {
+  font-family: var(--font-display), Impact, sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+
+/* Campo com erro (borda vermelha) e mensagem inline */
+.bdc-input-error {
+  border-color: #EF4444 !important;
+}
+
+.bdc-error-text {
+  color: #FCA5A5;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* Cartão de estatística */
+.bdc-stat {
+  background: #140B29;
+  border: 1px solid #8B5CF666;
+  border-radius: 14px;
+  padding: 14px 8px;
+  text-align: center;
+}
+
+.bdc-stat-num {
+  font-family: var(--font-display), Impact, sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1;
+}
+
+/* Modal (bloquear / excluir) */
+.bdc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(5, 2, 12, 0.82);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.bdc-modal-card {
+  width: 100%;
+  max-width: 380px;
+  background: #140B29;
+  border: 1px solid #8B5CF666;
+  border-radius: 20px;
+  box-shadow: 0 0 40px #8B5CF688;
+  padding: 24px 20px;
+  text-align: center;
 }
